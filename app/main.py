@@ -1,73 +1,107 @@
-#necessary imports
 from fastapi import FastAPI, HTTPException
-from app.schemas import Expense, UpdateExpense
+from models import Expense,ExpenseUpdate
 
-#making an object
 app = FastAPI()
 
-#using LIST in-memory datatype
-expenses = [
-    {"id":1, "expenses": {"radio":200, "laptop":400}},
-    {"id":2, "expenses":{"dairy":200, "cream":400}}
-]
-
-#root route (HOME)
 @app.get("/")
 async def root():
-    return {"response": "server is running!"}
+    return {"response":"server is running"}
 
+expenses = [
+    {
+        "exp_id": 1,
+        "user_id": 1,
+        "description": "pen",
+        "amount": 20,
+        "category": "stationery",
+        "date": "2026-02-12"
+    },
+    {
+        "exp_id": 2,
+        "user_id": 1,
+        "description": "mobile",
+        "amount": 15000,
+        "category": "electronics",
+        "date": "2026-02-13"
+    }
+]
 
-#getting all expenses
+#getting all expenses!
 @app.get("/expenses")
-def get_expenses():
+async def get_all_expenses():
     return expenses
 
 
-#getting expenses by id (showing required expenses)
-#using path parameter!
-@app.get("/my_expenses/{id}")
-def show_expense(id: int):
-    for expense in expenses:
-        if expense["id"] == id:
-            return expense
+#filter expenses
+@app.get("/expenses/{exp_id}")
+async def get_one_expense(exp_id: int):
+    for exp in expenses:
+        if exp ["exp_id"] == exp_id:
+            return exp
+
     raise HTTPException(status_code=404, detail="Expense not found")
 
 
-#using pydantic model to add data (post route)
-#using .dict() to convert json into dictionary
-#if not .dict(), use model_dump
-@app.post("/add_expense")
-def add_expense(expense: Expense):
-    expenses.append(expense.dict())
-    return {
-        "message": "Expense added successfully",
-        "data": expense
-    }
+#creating an expense (now comes the post route cuz we are sending some data to the server to create)
+#we have to test it on Swagger or Postman
+@app.post("/create_expenses")
+async def create_expense(expense:Expense):
+    return {"response":"expense created successfully",
+            "expense":expense}
 
 
-#updating expenses! (not requiring id here!)
-#showing put route
-@app.put("/expenses/{id}")
-def update_expense(id: int, u_expense: UpdateExpense):
-    for index, expense in enumerate(expenses):
-        if expense["id"] == id:
-            expenses[index] = u_expense.dict()
-            expenses[index]["id"] = id
+
+
+#partial updates
+@app.patch("/expenses/{exp_id}")
+async def patch_expense(exp_id: int, updated_data: ExpenseUpdate):
+    for exp in expenses:
+        if exp["exp_id"] == exp_id:
+
+            data = updated_data.dict(exclude_unset=True)
+            exp.update(data)
+
             return {
-                "message": "Expense updated successfully",
-                "data": expenses[index]
+                "message": "Expense updated",
+                "expense": exp
             }
 
     raise HTTPException(status_code=404, detail="Expense not found")
 
 
-#deleting expense!
-#showing delete route!
-@app.delete("/expenses/{id}")
-def delete_expense(id: int):
-    for i, expense in enumerate(expenses):
-        if expense["id"] == id:
-            deleted = expenses.pop(i)
-            return {"message": "Expense deleted successfully", "data": deleted}
+
+
+#full update
+@app.put("/expenses/{exp_id}")
+async def put_expense(exp_id: int, new_data: Expense):
+    for index, exp in enumerate(expenses):
+        if exp["exp_id"] == exp_id:
+
+            expenses[index] = new_data.dict()
+
+            return {
+                "message": "Expense fully updated",
+                "expense": expenses[index]
+            }
+
+    raise HTTPException(status_code=404, detail="Expense not found")
+
+
+
+#deleting the expense!
+@app.delete("/expenses/{exp_id}")
+async def delete_expense(exp_id: int):
+    #we cant just use simple for loop cuz that will be just a reference
+    #if we reassign axp! that will make no impact
+    #thats why enumerate
+    for index, exp in enumerate(expenses):
+        if exp["exp_id"] == exp_id:
+
+            deleted_expense = expenses.pop(index)
+
+            return {
+                "message": "Expense deleted successfully",
+                "deleted_expense": deleted_expense
+            }
 
     raise HTTPException(status_code=404, detail="Expense not found")
