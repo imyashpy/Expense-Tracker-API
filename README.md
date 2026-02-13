@@ -1,31 +1,32 @@
-# Expense Tracker API
+# Expense Tracker API (FastAPI)
 
-A simple and lightweight **RESTful API** built with **FastAPI** to manage personal expenses.
+A simple REST API built with FastAPI that performs full CRUD operations on expenses using in-memory storage.
 
-## Features
+---
 
-- **Add** new expenses  
-- **View** all expenses or a specific expense by ID  
-- **Update** existing expenses  
-- **Delete** expenses  
+## 🚀 Features
 
-Uses **Pydantic models** for data validation and **HTTPException** for proper error handling.
+- Create an expense
+- Get all expenses
+- Get single expense by ID
+- Update expense partially (PATCH)
+- Replace expense completely (PUT)
+- Delete expense
 
-## Tech Stack
+---
 
-- Python 3.x  
-- FastAPI  
-- Pydantic  
+## 🛠 Tech Stack
 
-## API Endpoints
+- Python
+- FastAPI
+- Pydantic
 
-| Method | Endpoint              | Description                  |
-|--------|----------------------|------------------------------|
-| GET    | `/`                  | Check server status          |
-| GET    | `/expenses`          | Get all expenses             |
-| GET    | `/my_expenses/{id}`  | Get expense by ID            |
-| POST   | `/add_expense`       | Add a new expense            |
-| PUT    | `/expenses/{id}`     | Update expense by ID         |
-| DELETE | `/expenses/{id}`     | Delete expense by ID         |
+---
 
-**Note:** This project uses an in-memory list for storage. For production, connect a proper database.
+## 📦 Installation
+
+```bash
+pip install "fastapi[standard]"
+▶ Run the Server
+fastapi dev main.py
+```
